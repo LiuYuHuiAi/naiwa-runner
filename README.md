@@ -3,6 +3,8 @@
 > 一个能直接玩的「地铁跑酷」风格网页小游戏，打包成可复用的 Agent Skill。
 > 纯前端、零依赖、离线可跑，双击 `index.html` 就开始跑。
 
+**🎮 在线试玩：<https://liuyuhuiai.github.io/naiwa-runner/>**（GitHub Pages，免下载）
+
 ![主页](assets/screenshots/shot_home.png)
 
 ## 这是什么
