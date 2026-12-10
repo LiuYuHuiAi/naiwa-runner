@@ -1,0 +1,42 @@
+name: Deploy game to GitHub Pages
+
+# 只把 assets/game 这一份游戏发布到 Pages，
+# 站点根目录 = 游戏根目录，访问 / 直接开玩，不用带 /assets/game 路径。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'assets/game/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # enablement: true —— 仓库还没开 Pages 时自动开启（需要 pages: write 权限）
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./assets/game
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
