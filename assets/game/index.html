@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>奶娃快跑</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 启动画面 -->
+<div id="splash">
+  <div class="splash-inner">
+    <div class="splash-logo"><img src="icon.png" alt="奶娃"></div>
+    <h1 class="splash-title">奶娃快跑</h1>
+    <div class="splash-sub">N A I W A &nbsp; R U N</div>
+    <div class="splash-bar"><i></i></div>
+    <div class="splash-tip">正在铺跑道…</div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- 顶部状态栏 -->
+  <header class="hud">
+    <div class="hud-avatar" id="hudAvatar"></div>
+    <div class="hud-id">
+      <div class="hud-name">奶娃 <b class="lv" id="hudLevel">Lv.1</b></div>
+      <div class="hud-exp"><i id="hudExp" style="width:0%"></i></div>
+    </div>
+    <div class="hud-wallet">
+      <div class="pill coin"><span class="ic">🪙</span><b id="hudCoins">0</b></div>
+      <div class="pill key"><span class="ic">🔑</span><b id="hudKeys">0</b></div>
+      <button class="icon-btn" id="btnMenu" title="设置 / 备份">⚙️</button>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ========== 主页 ========== -->
+    <section class="page on" id="page-home">
+
+      <!-- 跑酷主场景 -->
+      <div class="run-hero" id="runHero">
+        <canvas id="runCanvas"></canvas>
+
+        <div class="run-topbar">
+          <div class="run-chip"><span class="run-chip-label">本局</span><b id="runScore">0</b><span class="run-unit">米</span></div>
+          <div class="run-chip coin"><b id="runCoins">0</b><span class="run-unit">枚</span></div>
+          <div class="run-chip ghost"><span class="run-chip-label">最高</span><b id="runBest">0</b><span class="run-unit">米</span></div>
+          <div class="run-chip ghost"><span class="run-chip-label">今日跑</span><b id="runToday">0</b><span class="run-unit">次</span></div>
+        </div>
+
+        <button class="run-sfx" id="btnSfx" title="音效开关（M）" aria-label="音效开关" aria-pressed="true" hidden>
+          <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true">
+            <path d="M3.6 9.4h3.5L11.6 5v14L7.1 14.6H3.6z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path class="sfx-wave" d="M14.8 8.9a4.3 4.3 0 0 1 0 6.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path class="sfx-wave" d="M17.6 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            <path class="sfx-slash" d="M4.4 4.4l15.2 15.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button class="run-pause" id="btnPause" title="暂停（空格 / P）" aria-label="暂停" hidden>
+          <i></i><i></i>
+        </button>
+
+        <button class="run-shield" id="btnShield" title="滑板 · 无敌 30 秒（E）" hidden>
+          <span class="rs-ring"><span class="rs-ic">🛴</span></span>
+          <span class="rs-txt">滑板 30s</span>
+          <span class="rs-num" hidden>5</span>
+        </button>
+
+        <button class="run-skinbtn" id="btnSkin" title="换座驾（C）" aria-label="换座驾" hidden>
+          <span class="rsb-face" id="btnSkinFace"></span>
+          <span class="rsb-txt">座驾</span>
+        </button>
+
+        <div class="run-center" id="runCenter">
+          <button class="btn-run" id="btnRun"><span class="btn-run-ic">🏃</span>开始跑酷</button>
+          <div class="run-hint" id="runHint">↑ ↓ 换道躲车 · 开跑后右上角 ⏸ 暂停</div>
+        </div>
+
+        <div class="run-paused" id="runPaused" hidden>
+          <div class="rp-panel">
+            <div class="rp-title">已暂停</div>
+            <div class="rp-dist">本局已跑 <b id="rpDist">0</b> 米</div>
+            <div class="rp-tools">
+              <button class="rp-sfx" id="rpSfx" aria-pressed="true">
+                <span class="rp-sfx-ic" id="rpSfxIc">🔊</span>
+                <span id="rpSfxTxt">音效：开</span>
+              </button>
+              <button class="rp-sfx rp-skin" id="rpSkin">
+                <span class="rp-sfx-ic">🛴</span>
+                <span>换座驾</span>
+              </button>
+            </div>
+            <div class="rp-actions">
+              <button class="btn big" id="rpResume">▶ 继续跑</button>
+              <button class="btn ghost" id="rpRestart">重开一局</button>
+              <button class="rp-quit" id="rpEnd">结束本局，去结算</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="run-result" id="runResult" hidden>
+          <div class="rr-title" id="rrTitle">跑完了</div>
+          <div class="rr-row"><span>本局距离</span><b id="rrDist">0 米</b></div>
+          <div class="rr-row"><span>获得金币</span><b id="rrCoin">+0</b></div>
+          <div class="rr-actions">
+            <button class="btn" id="rrAgain">再跑一局</button>
+            <button class="btn ghost" id="rrClose">回主页</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-grid">
+
+        <div class="card stage-card">
+          <div class="card-head">
+            <h2>我的奶龙</h2>
+            <span class="badge" id="skinName">原味奶龙</span>
+          </div>
+          <div class="stage">
+            <div class="stage-road"></div>
+            <div id="stageNaiwa"></div>
+            <div class="stage-bike" id="stageBike">🛴</div>
+          </div>
+          <div class="stage-tags" id="stageTags"></div>
+        </div>
+
+        <div class="summary-grid">
+          <button class="sum-card" data-go="task">
+            <span class="sum-ic">📋</span>
+            <span class="sum-title">任务</span>
+            <span class="sum-txt" id="sumTaskTxt">今天还没安排</span>
+          </button>
+          <button class="sum-card" data-go="shop">
+            <span class="sum-ic">🛒</span>
+            <span class="sum-title">商城</span>
+            <span class="sum-txt" id="sumShopTxt">看看有什么</span>
+          </button>
+          <button class="sum-card" data-go="box">
+            <span class="sum-ic">🎁</span>
+            <span class="sum-title">盲盒</span>
+            <span class="sum-txt" id="sumBoxTxt">钥匙不够</span>
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== 任务（每日 / 每周，地铁跑酷式） ========== -->
+    <section class="page" id="page-task">
+      <div class="card miss-card">
+        <div class="card-head">
+          <h2 id="missTitle">每日任务</h2>
+          <span class="badge" id="missBadge">0 / 7</span>
+        </div>
+        <p class="miss-sub" id="missSub">每天 0 点刷新，跑图的时候顺手就做完了</p>
+
+        <div class="act">
+          <div class="act-top">
+            <span class="act-label">活跃度</span>
+            <b id="actNum">0</b><span class="act-max" id="actMax">/ 90</span>
+            <span class="act-claim" id="actClaim">领完任务攒活跃度</span>
+          </div>
+          <div class="act-rail"><i id="actFill"></i></div>
+          <div class="act-gifts" id="actGifts"></div>
+        </div>
+
+        <div class="seg miss-seg" id="missSeg">
+          <button class="on" data-mseg="day">每日任务</button>
+          <button data-mseg="week">每周任务</button>
+        </div>
+
+        <ul class="miss-list" id="missList"></ul>
+      </div>
+
+      <div class="card stat-card">
+        <div class="stat"><b id="stStreak">0</b><span>连续登录天数</span></div>
+        <div class="stat"><b id="stDone">0</b><span>累计领奖次数</span></div>
+        <div class="stat"><b id="stCoins">0</b><span>累计赚到金币</span></div>
+      </div>
+    </section>
+
+    <!-- ========== 商城（照地铁跑酷的角色/滑板页做的外观选择） ========== -->
+    <section class="page" id="page-shop">
+      <div id="shopBody"></div>
+    </section>
+
+    <!-- ========== 盲盒 ========== -->
+    <section class="page" id="page-box">
+      <div class="card box-card">
+        <div class="box-head">
+          <h2>开盲盒</h2>
+          <span class="badge">只出座驾涂装</span>
+        </div>
+        <div class="box-stage">
+          <div class="box-glow"></div>
+          <div class="box3d" id="box3d">🎁</div>
+        </div>
+        <div class="box-btns">
+          <button class="btn big" id="openNormal">普通盲盒 <b>1 🔑</b></button>
+          <button class="btn big gold" id="openPro">高级盲盒 <b>3 🔑</b></button>
+        </div>
+        <p class="hint">盲盒只出座驾涂装，同一种不会重复开出来；高级盲盒出稀有以上的概率更高。全齐了再开就返金币。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>座驾涂装册</h2>
+          <span class="badge" id="skinCount">0 / 0</span>
+        </div>
+        <div class="skin-grid" id="skinGrid"></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- 底部导航 -->
+<nav class="tabbar">
+  <button class="tabbtn on" data-tab="home"><span>🏠</span>主页</button>
+  <button class="tabbtn" data-tab="task"><span>📋</span>任务</button>
+  <button class="tabbtn" data-tab="shop"><span>🛒</span>商城</button>
+  <button class="tabbtn" data-tab="box"><span>🎁</span>盲盒</button>
+</nav>
+
+<!-- 弹窗 -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-card">
+    <button class="modal-x" id="modalX">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<!-- 换皮肤面板（对局中随时换，浮在整页之上） -->
+<div class="run-skins" id="runSkins" hidden>
+  <div class="rsk-panel">
+    <div class="rsk-head">
+      <div class="rsk-title">换座驾</div>
+      <button class="rsk-close" id="rskClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="rsk-now">
+      <div class="rsk-preview" id="rskPreview"></div>
+      <div class="rsk-meta">
+        <div class="rsk-name" id="rskName">小黄滑板车</div>
+        <div class="rsk-sub" id="rskSub"></div>
+      </div>
+    </div>
+    <div class="rsk-grid" id="rskGrid"></div>
+    <button class="btn big rsk-go" id="rskGo">继续跑</button>
+  </div>
+</div>
+
+<script src="acc.js"></script>
+<script src="run.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
